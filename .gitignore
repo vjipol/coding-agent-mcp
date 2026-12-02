@@ -1,28 +1,45 @@
-# Submodules / nested git repos
-polystrata/
-
-# Data directories with large model files
+# === Big data / models / build artifacts — SETUP.bat recreates these ===
 PolyStrata-data/
+polystrata/terminal/.venv/
+polystrata/terminal/engine-poly/
+polystrata/terminal/engine/
+polystrata/terminal/data/
+polystrata/terminal/crates/
+polystrata/terminal/ref/
+polystrata/terminal/bench/
+polystrata/terminal/bin/
 _llama/
 _test/
 agent-sandbox/
 model_config/
-plugins/
 
-# Build artifacts
-build*/
-dist/
+# PolyStrata is a separate open-source project (cloned by SETUP.bat)
+polystrata/
+
+# === Logs, pids, caches ===
 *.log
+*.pid
 __pycache__/
 *.pyc
 .pytest_cache/
+out/
+*.tmp
 
-# IDEs
+# === Local secrets: custom providers with API keys ===
+**/models.sealed
+**/models.json
+!plugins/strata-mcp/models.example.json
+
+# === Node ===
+node_modules/
+package-lock.json
+
+# === IDEs ===
 .vscode/
 .idea/
 .cursor/
 
-# Local env
-.venv/
-*.sqlite
-*.npz
+# === OS junk ===
+nul
+Desktop.ini
+Thumbs.db

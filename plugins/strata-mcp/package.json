@@ -1,0 +1,17 @@
+{
+  "name": "strata-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Strata Engine with reasoning control",
+  "main": "scripts/mcp-server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/mcp-server.mjs",
+    "dev": "node --watch scripts/mcp-server.mjs"
+  },
+  "dependencies": {
+    "fastmcp": "^1.20.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

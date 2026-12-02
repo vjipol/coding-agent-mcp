@@ -1,0 +1,19 @@
+{
+  "name": "dev-coding-agent-mcp-a1b2c3d4",
+  "plugins": [
+    {
+      "name": "strata-mcp",
+      "source": "./strata-mcp",
+      "version": "1.0.0",
+      "description": "Strata agent: built-in Agent twin on the local 125B swift-iq2_xs model with reasoning control and automatic server start",
+      "displayName": "Strata MCP",
+      "displayName_i18n": {
+        "ru-RU": "Strata агент"
+      },
+      "description_i18n": {
+        "ru-RU": "Агент Strata: аналог встроенного Agent на локальной 125B модели с контролем рассуждений и авто-запуском сервера"
+      },
+      "category": "developer-tools"
+    }
+  ]
+}

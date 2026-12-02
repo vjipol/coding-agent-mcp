@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "strata-mcp": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/scripts/mcp-server.mjs"
+      ],
+      "cwd": "${CLAUDE_PROJECT_DIR}",
+      "env": {
+        "STRATA_API_URL": "http://127.0.0.1:47831",
+        "STRATA_MODEL_ID": "swift-iq2_xs",
+        "STRATA_NODE_EXE": "G:\\Strata\\node\\node.exe",
+        "STRATA_HOST_INDEX": "G:\\Strata\\host\\server\\index.mjs",
+        "STRATA_HOST_PORT": "47831",
+        "STRATA_START_TIMEOUT_S": "960",
+        "STRATA_MAX_OUTPUT_TOKENS": "16384",
+        "STRATA_REASONING_BUDGET": "8192"
+      },
+      "timeoutMs": 7200000
+    }
+  }
+}
