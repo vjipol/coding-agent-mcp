@@ -1,6 +1,14 @@
 # Submodules / nested git repos
 polystrata/
 
+# Data directories with large model files
+PolyStrata-data/
+_llama/
+_test/
+agent-sandbox/
+model_config/
+plugins/
+
 # Build artifacts
 build*/
 dist/
