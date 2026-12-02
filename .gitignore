@@ -1,0 +1,20 @@
+# Submodules / nested git repos
+polystrata/
+
+# Build artifacts
+build*/
+dist/
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDEs
+.vscode/
+.idea/
+.cursor/
+
+# Local env
+.venv/
+*.sqlite
+*.npz
