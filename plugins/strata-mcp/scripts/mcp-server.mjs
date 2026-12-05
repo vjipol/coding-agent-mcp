@@ -226,7 +226,7 @@ async function handleAgent(args, exec = {}) {
     // that is ~3000 tokens; the model can still write ~12 KB of code per turn
     // and split larger files across turns. Override with STRATA_AGENT_MAX_TOKENS.
     max_tokens: parseInt(process.env.STRATA_AGENT_MAX_TOKENS || '3000', 10),
-    model: args.model ?? 'swift',
+    model: args.model ?? 'qwen4',
     signal: exec.signal,
     onProgress: exec.onProgress,
   });
@@ -250,7 +250,7 @@ async function handleRunTaskAsSubagent(args, exec = {}) {
     max_turns: args.max_turns ?? 0,   // owner rule: steps UNLIMITED by default
     context_files: args.context_files ?? [],
     working_dir: args.working_dir ?? process.env.AGENT_WORK_DIR ?? process.cwd(),
-    model: args.model ?? 'swift',
+    model: args.model ?? 'qwen4',
     signal: exec.signal,
     onProgress: exec.onProgress,
   });
@@ -413,7 +413,7 @@ const toolDefinitions = [
         time_budget_s: { type: ['number', 'string'], minimum: 0, description: 'Optional wall-clock budget in seconds; 0/omitted = run as long as needed' },
         context_files: { type: 'array', items: { type: 'string' }, description: 'Files the agent should read first' },
         working_dir: { type: 'string', description: 'Directory the agent works in (default: current workspace)' },
-        model: { type: 'string', default: 'swift', description: 'swift (default, 125B), qwen36 (Qwen3.6 IQ4 llama-server, thinking ON), or any custom provider name from models.json (list_models). inkling* banned for agents' }
+        model: { type: 'string', default: 'qwen4', description: 'swift (default, 125B), qwen36 (Qwen3.6 IQ4 llama-server, thinking ON), or any custom provider name from models.json (list_models). inkling* banned for agents' }
       },
       required: ['task']
     }
@@ -441,7 +441,7 @@ const toolDefinitions = [
         temperature: { type: 'number', minimum: 0, maximum: 2, default: 0.7 },
         max_tokens: { type: 'number', minimum: 1, maximum: 16384, default: 16384 },
         use_tools: { type: 'boolean', default: true },
-        model: { type: 'string', default: 'swift', description: 'swift (default), qwen36, or any custom provider name from models.json. inkling* banned for agents' }
+        model: { type: 'string', default: 'qwen4', description: 'swift (default), qwen36, or any custom provider name from models.json. inkling* banned for agents' }
       },
       required: ['messages']
     }
@@ -458,7 +458,7 @@ const toolDefinitions = [
         time_budget_s: { type: ['number', 'string'], minimum: 0, description: 'Optional wall-clock budget in seconds; 0/omitted = run as long as needed' },
         context_files: { type: 'array', items: { type: 'string' } },
         working_dir: { type: 'string', description: 'Directory the agent works in (default: current workspace)' },
-        model: { type: 'string', default: 'swift', description: 'swift (default), qwen36, or any custom provider name from models.json. inkling* banned for agents' }
+        model: { type: 'string', default: 'qwen4', description: 'swift (default), qwen36, or any custom provider name from models.json. inkling* banned for agents' }
       },
       required: ['task']
     }
@@ -516,7 +516,7 @@ const toolDefinitions = [
       type: 'object',
       properties: {
         wait_seconds: { type: 'number', minimum: 10, maximum: 3600, description: 'How long to wait for the model to become ready (default: 960 s)' },
-        model: { type: 'string', default: 'swift', description: 'Which stack to start: swift, qwen36 (llama-server), or inkling' }
+        model: { type: 'string', default: 'qwen4', description: 'Which stack to start: swift, qwen36 (llama-server), or inkling' }
       }
     }
   },
@@ -526,7 +526,7 @@ const toolDefinitions = [
     inputSchema: {
       type: 'object',
       properties: {
-        model: { type: 'string', enum: ['swift', 'inkling'], default: 'swift', description: 'swift=desktop-host stack; inkling=the running strata launch' },
+        model: { type: 'string', enum: ['swift', 'inkling'], default: 'qwen4', description: 'swift=desktop-host stack; inkling=the running strata launch' },
         preset: { type: 'string', description: 'Inkling preset name to stop (default: the one configured)' }
       }
     }
@@ -632,7 +632,7 @@ for await (const line of rl) {
     sendResult(id, {
       protocolVersion: message.params?.protocolVersion || '2024-11-05',
       capabilities: { tools: {} },
-      serverInfo: { name: 'strata-mcp', version: '1.0.0' }
+      serverInfo: { name: 'strata-mcp', version: '1.2.0' }
     });
     continue;
   }

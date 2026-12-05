@@ -219,7 +219,7 @@ export async function runAgent({
   working_dir = process.cwd(),
   temperature = 0.3,
   max_tokens = 16384,
-  model = 'swift',
+  model = 'qwen4',   // owner rule: Qwen4 is the primary agent
   time_budget_s = null, // optional wall-clock budget; null/0 = run as long as needed
   signal = null,        // AbortSignal — set when the client cancels the tool call
   onProgress = null,    // ({progress, message}) => void — forwarded as MCP progress
@@ -388,7 +388,7 @@ const compactAtTokens = parseInt(process.env.STRATA_COMPACT_AT_TOKENS || '18000'
             await startInkling();
           } else if (target.engine === 'llama' || target.engine === 'poly') {
             const { startLlama } = await import('./server-manager.mjs');
-            await startLlama();
+            await startLlama({ target });
           } else {
             const { ensureReady } = await import('./server-manager.mjs');
             await ensureReady(180000);
@@ -512,7 +512,7 @@ const compactAtTokens = parseInt(process.env.STRATA_COMPACT_AT_TOKENS || '18000'
           try {
             const { stopLlama, startLlama } = await import('./server-manager.mjs');
             await stopLlama();
-            await startLlama();
+            await startLlama({ target });
           } catch (e) { console.error(`[agent] sidecar restart failed: ${e?.message ?? e}`); }
         }
         lastCompactAt = usage.prompt_tokens;

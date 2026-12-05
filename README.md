@@ -1,6 +1,6 @@
 # PolyStrata MCP plugin (strata-mcp)
 
-Локальный агент для ZCode на **Qwen3.6-35B-A3B** через движок **PolyStrata** (strata-poly) — работает на обычном ПК с видеокартой 8 ГБ. Плюс резервные движки: **swift** (Strata 125B) и любые **OpenAI-совместимые API** (DeepSeek, OpenRouter, локальный llama-server — по вашему конфигу).
+Локальный агент для ZCode на **Qwen4-35B-A3B** (с DFlash2-предсказателем) или **Qwen3.6-35B-A3B** через движок **PolyStrata** (strata-poly) — работает на обычном ПК с видеокартой 8 ГБ. Плюс резервные движки: **swift** (Strata 125B) и любые **OpenAI-совместимые API** (DeepSeek, OpenRouter, локальный llama-server — по вашему конфигу).
 
 ```
 Один вызов MCP-инструмента  →  субагент работает автономно  →  отчёт на русском
@@ -34,14 +34,18 @@
 
 Готово: `agent { "model": "qwen36", "task": "..." }` — движок стартует сам при первом вызове.
 
+> Дефолтная модель агента — **qwen4**. Если конфиг Qwen4 (UD-IQ4_XS + DFlash2) ещё не скачан, установите его через PolyStrata (`python polystrata\terminal\setup.py --family qwen4 --model UD-IQ4_XS --yes --no-start`, ~35 ГБ) — либо просто вызывайте агента с `model: "qwen36"`, который ставится из коробки.
+
 ---
 
 ## Использование
 
 | Вызов | Что делает |
 |---|---|
-| `agent { model: "qwen36", task: "..." }` | субагент на Qwen3.6 через PolyStrata (основной, 20–66 т/с) |
-| `agent { model: "swift", task: "..." }` | субагент на Strata 125B (нужен установленный Strata) |
+| `agent { task: "..." }` | субагент на Qwen4-35B-A3B + DFlash2 (дефолт, 56–82 т/с на коротких ответах) |
+| `agent { model: "qwen36", task: "..." }` | субагент на Qwen3.6-35B-A3B (самый быстрый на длинных ходах, 42–66 т/с) |
+| `agent { model: "qwen4", task: "..." }` | то же, что дефолт — Qwen4 через PolyStrata |
+| `agent { model: "swift", task: "..." }` | субагент на Strata 125B (нужен установленный Strata; медленный, см. ограничения) |
 | `agent { model: "<имя из models.json>", task: "..." }` | субагент через ваш внешний API |
 | `list_models` | все доступные модели (без ключей) |
 | `seal_models` / `unseal_models` | DPAPI-шифрование ключей в models.json |
@@ -57,6 +61,7 @@
 ```
 ZCode (агент)
   └─ MCP: strata-mcp (stdio, Node.js)
+       ├─ qwen4 (дефолт) → PolyStrata serve (:8080) → strata-poly engine → Qwen4-35B-A3B IQ4 + DFlash2-предсказатель
        ├─ qwen36 → PolyStrata serve (:8080) → strata-poly engine → Qwen3.6-35B-A3B IQ4
        ├─ swift  → Strata host (:47831)    → Strata engine        → swift-iq2_xs 125B
        └─ custom → ваш API (models.json, ключи DPAPI-шифруются)
@@ -89,8 +94,9 @@ models/gguf/                     — ваши собственные GGUF (оп�
 
 ## Известные ограничения
 
-- qwen36 и swift нельзя запускать одновременно (8 ГБ VRAM): `stop_llama` перед swift.
-- Контекст qwen36: 32k рабочих токенов (компакция расширяет функционально); большие контексты (64k+) замедляют декодирование на 8 ГБ карте в 4–6 раз.
+- qwen36/qwen4 и swift нельзя запускать одновременно (8 ГБ VRAM): `stop_llama` перед swift.
+- Контекст poly-движка: 32k рабочих токенов (компакция расширяет функционально); большие контексты (64k+) замедляют декодирование на 8 ГБ карте в 4–6 раз.
+- swift (125B) на 8 ГБ карте декодирует ~5 т/с: ходы с полным бюджетом (~3000 токенов) превышают ~300-секундный лимит HTTP-ноги хост↔движок и падают с 502 — агенту swift полезно задавать меньший бюджет на ход (≈1200 токенов). Для рабочей скорости используйте qwen4/qwen36 (в 10–20 раз быстрее при том же качестве: 29/29 скрытых тестов у всех трёх).
 - Порт 8080: PolyStrata и standalone swift-serve конфликтуют — swift лучше запускать через хост Strata (:47831).
 - Windows pagefile: рекомендован фиксированный 64 ГБ (PolyStrata issue #60).
 

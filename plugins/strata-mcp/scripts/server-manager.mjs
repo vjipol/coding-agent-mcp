@@ -604,30 +604,35 @@ export async function checkLlamaHealth(timeoutMs = 3000) {
   }
 }
 
-export async function startLlama({ waitMs = 240000 } = {}) {
+export async function startLlama({ waitMs = 240000, target: llamaTarget } = {}) {
   const before = await checkLlamaHealth();
   if (before.up && before.modelReady) { llamaProc = null; touchLlama(); return { action: 'already-running', health: before }; }
   if (llamaStartPromise) return llamaStartPromise;
   llamaStartPromise = (async () => {
-    const pp = polyPaths();
+    const pp = polyPaths(llamaTarget?.quant, llamaTarget?.family);
     if (!pp) throw new Error('PolyStrata not found — run SETUP.bat in the project folder (it clones and configures PolyStrata), or set STRATA_POLY_REPO.');
-    if (!existsSync(pp.py) || !existsSync(pp.config)) throw new Error(`PolyStrata files missing: ${pp.py} / ${pp.config} — run SETUP.bat`);
+    if (!existsSync(pp.py) || !existsSync(pp.config)) {
+      const hint = llamaTarget?.family === 'qwen4'
+        ? ` Model "qwen4" needs its PolyStrata config (${pathModule.basename(pp.config)}) — download it via PolyStrata setup (--family qwen4), or call the agent with model "qwen36".`
+        : ' Run SETUP.bat in the project folder.';
+      throw new Error(`PolyStrata files missing: ${pp.py} / ${pp.config}.${hint}`);
+    }
     const logFd = openSync(pp.log, 'a');
     const child = spawn(pp.py, [pp.serve, '--engine', 'strata', '--config', pp.config, '--port', POLY_PORT], {
       // No `detached` (Windows DETACHED_PROCESS breaks windowsHide — visible console).
       windowsHide: true,
-      cwd: POLY_REPO + '/terminal',
+      cwd: pp.repo + '/terminal',
       stdio: ['ignore', logFd, logFd],
     });
     // A spawn failure (ENOENT etc.) arrives as an async 'error' event — without
     // this handler it CRASHES the whole MCP process (unhandled 'error' event).
+    let spawnFailed = null;
     child.on('error', err => {
       console.error(`[strata-mcp] poly serve spawn error: ${err.message}`);
       spawnFailed = err.message;
     });
-    let spawnFailed = null;
     child.on('spawn', () => { spawnFailed = null; });
-    appendFileSync(POLY_LOG_FILE, `
+    appendFileSync(pp.log, `
 [strata-mcp] polystrata serve spawned pid=${child.pid} at ${new Date().toISOString()}
 `);
     llamaProc = child;
@@ -715,14 +720,16 @@ function polyRepo() {
   }
   return null;
 }
-function polyPaths() {
+function polyPaths(quant, family) {
   const repo = polyRepo();
   if (!repo) return null;
+  const q = quant || POLY_QUANT;
+  const fam = family || 'qwen36';
   return {
     repo,
     py: repo + '/terminal/.venv/Scripts/python.exe',
     serve: repo + '/terminal/serve/server.py',
-    config: repo + '/terminal/strata-qwen36-' + POLY_QUANT + '.json',
+    config: repo + '/terminal/strata-' + fam + '-' + q + '.json',
     log: process.env.STRATA_POLY_LOG || repo + '/polyserve.log',
   };
 }
@@ -773,6 +780,16 @@ export function modelTarget(name) {
       preset: undefined,
     };
   }
+  if (key === 'qwen4') {
+    return {
+      baseUrl: `http://127.0.0.1:${POLY_PORT}`,
+      modelId: 'qwen4',
+      engine: 'poly',
+      preset: undefined,
+      quant: 'ud-iq4_xs',
+      family: 'qwen4',
+    };
+  }
   const custom = findCustomModel(key);
   if (custom) {
     return {
@@ -802,7 +819,7 @@ export async function ensureModelReady(name) {
     return { ...result, target };
   }
   if (target.engine === 'llama' || target.engine === 'poly') {
-    const result = await startLlama();
+    const result = await startLlama({ target });
     return { ...result, target };
   }
   if (target.engine === 'custom') {

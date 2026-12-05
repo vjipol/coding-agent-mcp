@@ -1,6 +1,6 @@
 {
   "name": "strata-mcp",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Strata agent for ZCode: the built-in Agent tool twin running on the local 125B swift-iq2_xs model, with reasoning control and automatic server start",
   "author": {
     "name": "Local developer"
